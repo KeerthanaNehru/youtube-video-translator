@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inya.ai - Video Translator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050505;
+            color: #ffffff;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: radial-gradient(circle at top right, rgba(138, 43, 226, 0.15), transparent 40%),
+                radial-gradient(circle at bottom left, rgba(75, 0, 130, 0.15), transparent 40%);
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 0;
+            background: linear-gradient(135deg, #c084fc, #818cf8, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        input {
+            flex-grow: 1;
+            padding: 16px 20px;
+            font-size: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: #818cf8;
+        }
+
+        button {
+            padding: 0 24px;
+            font-size: 16px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        button.stop-btn {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        button.stop-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: none;
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            /* 16:9 */
+            height: 0;
+            overflow: hidden;
+            background-color: #000;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .subtitles {
+            min-height: 120px;
+            font-size: 1.5rem;
+            font-weight: 400;
+            text-align: center;
+            line-height: 1.6;
+            color: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s;
+        }
+
+        .waiting-text {
+            color: #6b7280;
+            font-size: 1.1rem;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .brand-logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #c084fc, #3b82f6);
+            border-radius: 8px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="brand">
+            <div class="brand-logo"></div>
+            <h1>Translator</h1>
+        </div>
+        <div class="subtitle">Agentic AI Powered Real-Time Video Subtitles</div>
+    </div>
+
+    <div class="container">
+        <div class="glass-panel controls">
+            <input type="text" id="videoId" placeholder="Enter YouTube Video ID (e.g., dRKLONfZB3o)"
+                value="dRKLONfZB3o">
+            <button onclick="startTranslation()">Start Agent</button>
+            <button onclick="stopTranslation()" class="stop-btn">Stop</button>
+        </div>
+
+        <div class="video-container">
+            <div id="videoPlayer"></div>
+        </div>
+
+        <div class="glass-panel">
+            <div class="subtitles waiting-text" id="subtitleBox">
+                Awaiting video stream... Enter an ID and deploy the agent.
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        const API_URL = "http://localhost:8000";
+        let player;
+        let pollInterval;
+        let lastProcessedTime = -1;
+        let isProcessing = false;
+
+        function onYouTubeIframeAPIReady() {
+            console.log("YouTube API ready.");
+        }
+
+        function startTranslation() {
+            const videoId = document.getElementById('videoId').value.trim();
+            if (!videoId) return alert("Please enter a Video ID");
+
+            const subBox = document.getElementById('subtitleBox');
+            subBox.innerText = "Deploying agent & synchronizing stream...";
+            subBox.classList.add('waiting-text');
+
+            if (player && player.destroy) {
+                player.destroy();
+                const videoContainer = document.querySelector('.video-container');
+                const newDiv = document.createElement('div');
+                newDiv.id = 'videoPlayer';
+                videoContainer.appendChild(newDiv);
+            }
+
+            player = new YT.Player('videoPlayer', {
+                height: '100%',
+                width: '100%',
+                videoId: videoId,
+                playerVars: { 'autoplay': 1 },
+                events: {
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                if (pollInterval) clearInterval(pollInterval);
+                pollInterval = setInterval(fetchSyncedTranslation, 4000); // Poll every 4 seconds
+            } else {
+                if (pollInterval) clearInterval(pollInterval);
+            }
+        }
+
+        async function fetchSyncedTranslation() {
+            if (!player || typeof player.getCurrentTime !== 'function') return;
+            if (isProcessing) return; // Prevent overlapping API requests hanging the CPU
+            
+            const currentTime = Math.floor(player.getCurrentTime());
+            
+            // Do nothing if paused or buffering natively
+            if (Math.abs(currentTime - lastProcessedTime) < 1) return;
+            
+            // If the user skipped forward/backward by more than 5 seconds, show a loading state!
+            if (Math.abs(currentTime - lastProcessedTime) > 5 && lastProcessedTime !== -1) {
+                const subtitleBox = document.getElementById('subtitleBox');
+                subtitleBox.innerText = "Synchronizing translation...";
+                subtitleBox.classList.add('waiting-text');
+            }
+            
+            lastProcessedTime = currentTime;
+            isProcessing = true;
+            
+            const videoId = document.getElementById('videoId').value.trim();
+
+            try {
+                // Request 6 full seconds of audio to prevent Whisper from cutting words in half!
+                // Since this runs every 4 seconds, the 2-second overlap ensures nothing gets missed.
+                const response = await fetch(`${API_URL}/translate_segment`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        video_id: videoId, 
+                        start_time: currentTime, 
+                        duration: 6.0 
+                    })
+                });
+                const data = await response.json();
+                
+                if (data.text && !data.text.includes("[NO_SPEECH]") && !data.text.includes("[ERROR")) {
+                    const subtitleBox = document.getElementById('subtitleBox');
+                    if (subtitleBox.innerText !== data.text) {
+                        subtitleBox.innerText = data.text;
+                        subtitleBox.classList.remove('waiting-text', 'fade-in');
+                        void subtitleBox.offsetWidth;
+                        subtitleBox.classList.add('fade-in');
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching synced subtitles:", error);
+            } finally {
+                isProcessing = false;
+            }
+        }
+
+        function stopTranslation() {
+            if (pollInterval) clearInterval(pollInterval);
+            if (player && player.destroy) {
+                player.destroy();
+                const videoContainer = document.querySelector('.video-container');
+                const newDiv = document.createElement('div');
+                newDiv.id = 'videoPlayer';
+                videoContainer.appendChild(newDiv);
+            }
+            
+            const subBox = document.getElementById('subtitleBox');
+            subBox.innerText = "Agent halted.";
+            subBox.classList.add('waiting-text');
+        }
+    </script>
+</body>
+</html>

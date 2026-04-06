@@ -1,0 +1,19 @@
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Temp audio chunks generated at runtime
+backend/chunks/
+
+# macOS junk
+.DS_Store
+__MACOSX/
+
+# Test files
+backend/test.mp3
